@@ -68,6 +68,18 @@ using Symbolics
         @test isequal(qsimplify(2 * RotZGate(3π/2) * RotZGate(2π/2), rewriter=qsimplify_rot), -2RotZGate(π/2))
     end
 
+    @testset "Negative angle tests" begin
+        for (R, P) in ((RotXGate, X), (RotYGate, Y), (RotZGate, Z))
+            @test isequal(qsimplify(R(-π/2), rewriter=qsimplify_rot), R(-π/2))
+            @test isequal(qsimplify(R(-π), rewriter=qsimplify_rot), im*P)
+            @test isequal(qsimplify(R(-2π), rewriter=qsimplify_rot), -I)
+            @test isequal(qsimplify(R(-3π), rewriter=qsimplify_rot), -im*P)
+            @test isequal(qsimplify(R(-4π), rewriter=qsimplify_rot), I)
+            @test isequal(qsimplify(R(-5π), rewriter=qsimplify_rot), im*P)
+            @test isequal(qsimplify(R(-5π/2), rewriter=qsimplify_rot), -R(-π/2))
+        end
+    end
+
     @testset "Exponential tests" begin
         @test isequal(qsimplify(exp(-im * π/2 * X), rewriter=qsimplify_rot), -im*X)
         @test isequal(qsimplify(exp(-im * π/2 * Y), rewriter=qsimplify_rot), -im*Y)
