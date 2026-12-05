@@ -91,8 +91,6 @@ using Symbolics
     end
 
     @testset "Simplification consistency with express" begin
-        # every simplification must leave the numerical operator unchanged
-        # (atol=1e-6 because QuantumOptics evaluates `exp` of a sparse operator only approximately)
         for (R, P) in ((RotXGate, X), (RotYGate, Y), (RotZGate, Z))
             exprs = [
                 # zero, ±π and angle reduction
@@ -154,7 +152,7 @@ using Symbolics
         @test isequal(qsimplify(commutator(RotXGate(θ), RotYGate(ϕ))), -2im*sin(θ/2)*sin(ϕ/2)*Z)
         @test isequal(qsimplify(anticommutator(RotXGate(θ), Y)), 2*cos(θ/2)*Y)
         @test isequal(qsimplify(anticommutator(RotXGate(θ), RotXGate(ϕ))), 2*RotXGate(θ + ϕ))
-        # qsimplify_rot also covers rotation commutators and anticommutators
+
         @test isequal(qsimplify(commutator(RotXGate(θ), Y), rewriter=qsimplify_rot), 2*sin(θ/2)*Z)
         @test isequal(qsimplify(anticommutator(RotXGate(θ), Y), rewriter=qsimplify_rot), 2*cos(θ/2)*Y)
     end
