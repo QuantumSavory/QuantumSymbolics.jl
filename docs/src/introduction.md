@@ -248,8 +248,10 @@ As shown above, we apply [`qsimplify`](@ref) to two expressions: `commutator(X, 
 Below, we state all of the simplification rule subsets that can be passed to [`qsimplify`](@ref):
 
 - `qsimplify_pauli` for Pauli multiplication,
-- `qsimplify_commutator` for commutators of Pauli operators,
-- `qsimplify_anticommutator` for anticommutators of Pauli operators.
+- `qsimplify_commutator` for commutators of Pauli operators and rotation gates,
+- `qsimplify_anticommutator` for anticommutators of Pauli operators and rotation gates,
+- `qsimplify_fock` for bosonic operators acting on Fock, coherent and squeezed states,
+- `qsimplify_rot` for rotation gates `RotXGate`, `RotYGate` and `RotZGate`, including their commutators and anticommutators.
 
 ## Expanding Expressions
 
