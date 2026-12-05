@@ -130,7 +130,68 @@ RULES_ROT = [
     @rule(exp(~α * ~x::_isa(ZGate)) => try if real(~α) == 0 RotZGate(-2imag(~α)) end catch end)
 ]
 
-RULES_SIMPLIFY = [RULES_PAULI; RULES_COMMUTATOR; RULES_ANTICOMMUTATOR; RULES_FOCK; RULES_ROT]
+RULES_ROT_COMMUTATOR = [
+    # a rotation commutes with its own Pauli and with rotations about the same axis
+    @rule(commutator(~r::_isa(RotXGate), ~o::_isa(XGate)) => 0),
+    @rule(commutator(~r::_isa(RotYGate), ~o::_isa(YGate)) => 0),
+    @rule(commutator(~r::_isa(RotZGate), ~o::_isa(ZGate)) => 0),
+    @rule(commutator(~o::_isa(XGate), ~r::_isa(RotXGate)) => 0),
+    @rule(commutator(~o::_isa(YGate), ~r::_isa(RotYGate)) => 0),
+    @rule(commutator(~o::_isa(ZGate), ~r::_isa(RotZGate)) => 0),
+    @rule(commutator(~r1::_isa(RotXGate), ~r2::_isa(RotXGate)) => 0),
+    @rule(commutator(~r1::_isa(RotYGate), ~r2::_isa(RotYGate)) => 0),
+    @rule(commutator(~r1::_isa(RotZGate), ~r2::_isa(RotZGate)) => 0),
+    # [R_P(θ), Q] = -i sin(θ/2) [P, Q]
+    @rule(commutator(~r::_isa(RotXGate), ~o::_isa(YGate)) => 2*sin((~r).θ/2)*Z),
+    @rule(commutator(~r::_isa(RotYGate), ~o::_isa(ZGate)) => 2*sin((~r).θ/2)*X),
+    @rule(commutator(~r::_isa(RotZGate), ~o::_isa(XGate)) => 2*sin((~r).θ/2)*Y),
+    @rule(commutator(~r::_isa(RotXGate), ~o::_isa(ZGate)) => -2*sin((~r).θ/2)*Y),
+    @rule(commutator(~r::_isa(RotYGate), ~o::_isa(XGate)) => -2*sin((~r).θ/2)*Z),
+    @rule(commutator(~r::_isa(RotZGate), ~o::_isa(YGate)) => -2*sin((~r).θ/2)*X),
+    @rule(commutator(~o::_isa(YGate), ~r::_isa(RotXGate)) => -2*sin((~r).θ/2)*Z),
+    @rule(commutator(~o::_isa(ZGate), ~r::_isa(RotYGate)) => -2*sin((~r).θ/2)*X),
+    @rule(commutator(~o::_isa(XGate), ~r::_isa(RotZGate)) => -2*sin((~r).θ/2)*Y),
+    @rule(commutator(~o::_isa(ZGate), ~r::_isa(RotXGate)) => 2*sin((~r).θ/2)*Y),
+    @rule(commutator(~o::_isa(XGate), ~r::_isa(RotYGate)) => 2*sin((~r).θ/2)*Z),
+    @rule(commutator(~o::_isa(YGate), ~r::_isa(RotZGate)) => 2*sin((~r).θ/2)*X),
+    # [R_P(a), R_Q(b)] = -sin(a/2) sin(b/2) [P, Q]
+    @rule(commutator(~r1::_isa(RotXGate), ~r2::_isa(RotYGate)) => -2im*sin((~r1).θ/2)*sin((~r2).θ/2)*Z),
+    @rule(commutator(~r1::_isa(RotYGate), ~r2::_isa(RotZGate)) => -2im*sin((~r1).θ/2)*sin((~r2).θ/2)*X),
+    @rule(commutator(~r1::_isa(RotZGate), ~r2::_isa(RotXGate)) => -2im*sin((~r1).θ/2)*sin((~r2).θ/2)*Y),
+    @rule(commutator(~r1::_isa(RotYGate), ~r2::_isa(RotXGate)) => 2im*sin((~r1).θ/2)*sin((~r2).θ/2)*Z),
+    @rule(commutator(~r1::_isa(RotZGate), ~r2::_isa(RotYGate)) => 2im*sin((~r1).θ/2)*sin((~r2).θ/2)*X),
+    @rule(commutator(~r1::_isa(RotXGate), ~r2::_isa(RotZGate)) => 2im*sin((~r1).θ/2)*sin((~r2).θ/2)*Y)
+]
+
+# Rotation gate anticommutators, from R_P(θ) = cos(θ/2) I - i sin(θ/2) P
+RULES_ROT_ANTICOMMUTATOR = [
+    # {R_P(θ), P} = 2cos(θ/2) P - 2i sin(θ/2) I
+    @rule(anticommutator(~r::_isa(RotXGate), ~o::_isa(XGate)) => 2*cos((~r).θ/2)*X - 2im*sin((~r).θ/2)*I),
+    @rule(anticommutator(~r::_isa(RotYGate), ~o::_isa(YGate)) => 2*cos((~r).θ/2)*Y - 2im*sin((~r).θ/2)*I),
+    @rule(anticommutator(~r::_isa(RotZGate), ~o::_isa(ZGate)) => 2*cos((~r).θ/2)*Z - 2im*sin((~r).θ/2)*I),
+    @rule(anticommutator(~o::_isa(XGate), ~r::_isa(RotXGate)) => 2*cos((~r).θ/2)*X - 2im*sin((~r).θ/2)*I),
+    @rule(anticommutator(~o::_isa(YGate), ~r::_isa(RotYGate)) => 2*cos((~r).θ/2)*Y - 2im*sin((~r).θ/2)*I),
+    @rule(anticommutator(~o::_isa(ZGate), ~r::_isa(RotZGate)) => 2*cos((~r).θ/2)*Z - 2im*sin((~r).θ/2)*I),
+    # {R_P(θ), Q} = 2cos(θ/2) Q, since {P, Q} = 0
+    @rule(anticommutator(~r::_isa(RotXGate), ~o::_isa(YGate)) => 2*cos((~r).θ/2)*Y),
+    @rule(anticommutator(~r::_isa(RotXGate), ~o::_isa(ZGate)) => 2*cos((~r).θ/2)*Z),
+    @rule(anticommutator(~r::_isa(RotYGate), ~o::_isa(ZGate)) => 2*cos((~r).θ/2)*Z),
+    @rule(anticommutator(~r::_isa(RotYGate), ~o::_isa(XGate)) => 2*cos((~r).θ/2)*X),
+    @rule(anticommutator(~r::_isa(RotZGate), ~o::_isa(XGate)) => 2*cos((~r).θ/2)*X),
+    @rule(anticommutator(~r::_isa(RotZGate), ~o::_isa(YGate)) => 2*cos((~r).θ/2)*Y),
+    @rule(anticommutator(~o::_isa(YGate), ~r::_isa(RotXGate)) => 2*cos((~r).θ/2)*Y),
+    @rule(anticommutator(~o::_isa(ZGate), ~r::_isa(RotXGate)) => 2*cos((~r).θ/2)*Z),
+    @rule(anticommutator(~o::_isa(ZGate), ~r::_isa(RotYGate)) => 2*cos((~r).θ/2)*Z),
+    @rule(anticommutator(~o::_isa(XGate), ~r::_isa(RotYGate)) => 2*cos((~r).θ/2)*X),
+    @rule(anticommutator(~o::_isa(XGate), ~r::_isa(RotZGate)) => 2*cos((~r).θ/2)*X),
+    @rule(anticommutator(~o::_isa(YGate), ~r::_isa(RotZGate)) => 2*cos((~r).θ/2)*Y),
+    # rotations about the same axis commute, so {R_P(a), R_P(b)} = 2 R_P(a + b)
+    @rule(anticommutator(~r1::_isa(RotXGate), ~r2::_isa(RotXGate)) => 2*RotXGate((~r1).θ + (~r2).θ)),
+    @rule(anticommutator(~r1::_isa(RotYGate), ~r2::_isa(RotYGate)) => 2*RotYGate((~r1).θ + (~r2).θ)),
+    @rule(anticommutator(~r1::_isa(RotZGate), ~r2::_isa(RotZGate)) => 2*RotZGate((~r1).θ + (~r2).θ))
+]
+
+RULES_SIMPLIFY = [RULES_PAULI; RULES_COMMUTATOR; RULES_ANTICOMMUTATOR; RULES_FOCK; RULES_ROT; RULES_ROT_COMMUTATOR; RULES_ROT_ANTICOMMUTATOR]
 
 ##
 # Custom tree walker for QuantumSymbolics types
@@ -183,10 +244,10 @@ SymbolicUtils.substitute(expr::Symbolic, dict; kwargs...) = _substitute(expr, di
 ##
 
 qsimplify_pauli = Chain(RULES_PAULI)
-qsimplify_commutator = Chain(RULES_COMMUTATOR)
-qsimplify_anticommutator = Chain(RULES_ANTICOMMUTATOR)
+qsimplify_commutator = Chain([RULES_COMMUTATOR; RULES_ROT_COMMUTATOR])
+qsimplify_anticommutator = Chain([RULES_ANTICOMMUTATOR; RULES_ROT_ANTICOMMUTATOR])
 qsimplify_fock = Chain(RULES_FOCK)
-qsimplify_rot = Chain(RULES_ROT)
+qsimplify_rot = Chain([RULES_ROT; RULES_ROT_COMMUTATOR; RULES_ROT_ANTICOMMUTATOR])
 
 """
     qsimplify(s; rewriter=nothing)
@@ -200,6 +261,7 @@ The defined rewriters for simplification are the following objects:
     - `qsimplify_commutator`
     - `qsimplify_anticommutator`
     - `qsimplify_fock`
+    - `qsimplify_rot`
 
 ```jldoctest
 julia> qsimplify(σʸ*commutator(σˣ*σᶻ, σᶻ))

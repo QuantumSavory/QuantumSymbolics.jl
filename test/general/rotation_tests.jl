@@ -90,6 +90,52 @@ using Symbolics
         @test isequal(qsimplify(2 * exp(-im * 2π/2 * Z) * exp(-im * 5π/2 * Z), rewriter=qsimplify_rot), 2im*Z)
     end
 
+    @testset "Simplification consistency with express" begin
+        # every simplification must leave the numerical operator unchanged
+        # (atol=1e-6 because QuantumOptics evaluates `exp` of a sparse operator only approximately)
+        for (R, P) in ((RotXGate, X), (RotYGate, Y), (RotZGate, Z))
+            exprs = [
+                # zero, ±π and angle reduction
+                R(0), R(π), R(-π), R(2π), R(-2π), R(3π), R(-3π), R(4π), R(5π/2), R(-7π/2), R(13π/3), R(-41π/6),
+                # fusion
+                R(π/3)*R(π/5), R(π/2)*R(-π/2), 2*R(π/2)*R(π/2), R(3π/2)*R(π), R(-π/4)*R(-7π/4),
+                # exponentials of Paulis
+                exp(-im*π/8*P), exp(im*π/3*P), exp(-im*5π/2*P), 2*exp(-im*π*P)*exp(-im*5π/2*P),
+            ]
+            for e in exprs
+                @test isapprox(express(qsimplify(e, rewriter=qsimplify_rot)), express(e); atol=1e-6)
+            end
+        end
+    end
+
+    @testset "Commutator tests" begin
+        rots = (RotXGate(π/3), RotYGate(2π/5), RotZGate(-π/7), RotXGate(-3π/4), RotYGate(-5π/6), RotZGate(3π/8))
+        for A in rots, B in (rots..., X, Y, Z)
+            A === B && continue
+            for (L, R) in ((A, B), (B, A))
+                s = qsimplify(commutator(L, R), rewriter=qsimplify_commutator)
+                expected = express(L)*express(R) - express(R)*express(L)
+                if iszero(s)
+                    @test isapprox(expected.data, zero(expected.data); atol=1e-12)
+                else
+                    @test isapprox(express(s), expected; atol=1e-12)
+                end
+            end
+        end
+    end
+
+    @testset "Anticommutator tests" begin
+        rots = (RotXGate(π/3), RotYGate(2π/5), RotZGate(-π/7), RotXGate(-3π/4), RotYGate(-5π/6), RotZGate(3π/8))
+        for A in rots, B in (rots..., X, Y, Z)
+            # anticommutators of rotations about different axes are deliberately left unsimplified
+            B isa QuantumSymbolics.AbstractRotGate && typeof(A) != typeof(B) && continue
+            for (L, R) in ((A, B), (B, A))
+                s = qsimplify(anticommutator(L, R), rewriter=qsimplify_anticommutator)
+                @test isapprox(express(s), express(L)*express(R) + express(R)*express(L); atol=1e-12)
+            end
+        end
+    end
+
     @testset "Symbolic angle tests" begin
         @variables θ ϕ
 
@@ -101,5 +147,15 @@ using Symbolics
         @test isequal(qsimplify(exp(-im * θ/2 * X), rewriter=qsimplify_rot), RotXGate(θ))
         @test isequal(qsimplify(exp(-im * θ/2 * Y), rewriter=qsimplify_rot), RotYGate(θ))
         @test isequal(qsimplify(exp(-im * θ/2 * Z), rewriter=qsimplify_rot), RotZGate(θ))
+
+        @test iszero(qsimplify(commutator(RotXGate(θ), X)))
+        @test iszero(qsimplify(commutator(RotXGate(θ), RotXGate(ϕ))))
+        @test isequal(qsimplify(commutator(RotXGate(θ), Y)), 2*sin(θ/2)*Z)
+        @test isequal(qsimplify(commutator(RotXGate(θ), RotYGate(ϕ))), -2im*sin(θ/2)*sin(ϕ/2)*Z)
+        @test isequal(qsimplify(anticommutator(RotXGate(θ), Y)), 2*cos(θ/2)*Y)
+        @test isequal(qsimplify(anticommutator(RotXGate(θ), RotXGate(ϕ))), 2*RotXGate(θ + ϕ))
+        # qsimplify_rot also covers rotation commutators and anticommutators
+        @test isequal(qsimplify(commutator(RotXGate(θ), Y), rewriter=qsimplify_rot), 2*sin(θ/2)*Z)
+        @test isequal(qsimplify(anticommutator(RotXGate(θ), Y), rewriter=qsimplify_rot), 2*cos(θ/2)*Y)
     end
 end
