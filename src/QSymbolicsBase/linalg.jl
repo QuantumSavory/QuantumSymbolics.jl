@@ -3,9 +3,17 @@
 ##
 
 #TODO upstream to QuantumInterface
-"""The commutator of two operators."""
+"""
+    commutator(o1, o2)
+
+The commutator of two operators.
+"""
 function commutator end
-"""The anticommutator of two operators."""
+"""
+    anticommutator(o1, o2)
+
+The anticommutator of two operators.
+"""
 function anticommutator end
 
 """Symbolic commutator of two operators.
@@ -118,7 +126,10 @@ function Base.show(io::IO, x::SConjugate)
 end
 
 
-"""Projector for a given ket.
+"""
+$TYPEDEF
+
+Projector for a given ket.
 
 ```jldoctest
 julia> projector(X1⊗X2)
@@ -343,10 +354,10 @@ julia> mixed_state = (A⊗(k*b)) + ((k*b)⊗B)
 (A⊗|k⟩⟨b|)+(|k⟩⟨b|⊗B)
 
 julia> ptrace(mixed_state, 1)
-(0 + ⟨b||k⟩)B+(tr(A))|k⟩⟨b|
+(tr(A))|k⟩⟨b|+(⟨b||k⟩)B
 
 julia> ptrace(mixed_state, 2)
-(0 + ⟨b||k⟩)A+(tr(B))|k⟩⟨b|
+(tr(B))|k⟩⟨b|+(⟨b||k⟩)A
 ```
 """
 @withmetadata struct SPartialTrace <: Symbolic{AbstractOperator}

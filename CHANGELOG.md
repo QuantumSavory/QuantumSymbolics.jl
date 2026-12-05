@@ -1,10 +1,48 @@
 # News
 
-## v0.4.12 - dev
+## Unreleased
+
+- Require QuantumInterface 0.4.4 to remove its zero-argument tensor method.
+
+## v0.4.20 - 2026-09-05
+
+- Add standard signatures to public API docstrings.
+
+## v0.4.19 - 2026-09-05
+
+- Require at least one argument for symbolic and QuantumOptics superoperator tensor products.
+
+## v0.4.18 - 2026-08-27
+
+- Add aligned eigenvalues for the symbolic Pauli eigenbases returned by `eigvecs`.
+
+## v0.4.17 - 2026-08-06
+
+- **(fix)** Complete Clifford observable lowering for symbolic Pauli tensors, identities, and native `PauliOperator`s.
+
+## v0.4.16 - 2026-04-01
+
+- Add `QuantumClifford.Register` symbolic `apply!` methods to the `QuantumClifford` extension.
+
+## v0.4.15 - 2026-03-19
+
+- `QuantumOpticsRepr` support for BosonicThermalState, PhaseShiftOp, BeamSplitterOp, TwoSqueezedState, TwoSqueezeOp
+
+## v0.4.14 - 2026-03-03
+
+- Improvements and regression tests for `tensor` of operators when expressed in `CliffordRepr` (depending on the newly added private `QCGateSequence` in `QuantumCliffordExt`).
+
+## v0.4.13 - 2026-03-03
+
+- The H gate was missing a `CliffordRepr` `express`
+
+## v0.4.12 - 2026-02-06
 
 - Add Gabs extension for numerical translations of symbolic Gaussian states and operators.
 - Add rotation gates `Rot[X,Y,Z]Gate`.
 - Add QuantumToolbox extension for state vector translations.
+- Bump QuantumClifford compat to include 0.11.
+- Transition to Symbolics v4 -- a significant breaking change in upstream dependency.
 
 ## v0.4.11 - 2025-06-22
 

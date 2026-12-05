@@ -1,7 +1,7 @@
 module QuantumCliffordExt
 
 using QuantumInterface
-using QuantumInterface: AbstractKet, AbstractOperator, CompositeBasis
+using QuantumInterface: AbstractKet, AbstractOperator, AbstractSuperOperator, CompositeBasis
 using QuantumSymbolics
 using QuantumSymbolics: HGate, XGate, YGate, ZGate, CPHASEGate, CNOTGate,
     XBasisState, YBasisState, ZBasisState, MixedState, IdentityOp,
@@ -47,10 +47,19 @@ end
 express_nolookup(::XGate,            ::CliffordRepr, ::UseAsOperation) = QuantumClifford.sX
 express_nolookup(::YGate,            ::CliffordRepr, ::UseAsOperation) = QuantumClifford.sY
 express_nolookup(::ZGate,            ::CliffordRepr, ::UseAsOperation) = QuantumClifford.sZ
+express_nolookup(::HGate,            ::CliffordRepr, ::UseAsOperation) = QuantumClifford.sHadamard
 express_nolookup(x::STensorOperator,  r::CliffordRepr, u::UseAsOperation) = QCGateSequence([express(t,r,u) for t in x.terms])
 
+function _basis_width(b)
+    bases = b isa CompositeBasis ? b.bases : (b,)
+    all(b -> length(b) == 2, bases) || throw(ArgumentError("Clifford Pauli observables require two-dimensional subsystem bases."))
+    length(bases)
+end
+
+express(op::QuantumClifford.PauliOperator, ::CliffordRepr, ::UseAsObservable) = op
 express_nolookup(op::QuantumClifford.PauliOperator, ::CliffordRepr, ::UseAsObservable) = op
-express_nolookup(op::STensorOperator, r::CliffordRepr, u::UseAsObservable) = QuantumClifford.tensor(express.(arguments(op),(r,),(u,))...)
+express_nolookup(op::STensorOperator, r::CliffordRepr, u::UseAsObservable) = foldl(QuantumClifford.tensor, (express(t,r,u) for t in arguments(op)))
+express_nolookup(op::IdentityOp, ::CliffordRepr, ::UseAsObservable) = zero(QuantumClifford.PauliOperator, _basis_width(basis(op)))
 express_nolookup(::XGate, ::CliffordRepr, ::UseAsObservable) = QuantumClifford.P"X"
 express_nolookup(::YGate, ::CliffordRepr, ::UseAsObservable) = QuantumClifford.P"Y"
 express_nolookup(::ZGate, ::CliffordRepr, ::UseAsObservable) = QuantumClifford.P"Z"
@@ -77,10 +86,55 @@ function express_from_cache(x::QCRandomSampler)
     express_from_cache(x.operators[i])
 end
 function express_nolookup(x::MixedState, ::CliffordRepr)
-    nqubits = isa(x.basis, CompositeBasis) ? length(x.basis.bases) : 1
     # TODO assert all are qubits
-    one(MixedDestabilizer,0,nqubits)
+    one(MixedDestabilizer,0,_basis_width(basis(x)))
 end
 express_nolookup(x::SProjector, repr::CliffordRepr) = express_nolookup(x.ket, repr)
+
+struct QCGateSequence <: QuantumClifford.AbstractSymbolicOperator
+    gates # TODO constructor that flattens nested QCGateSequence
+end
+
+function QuantumClifford.apply!(
+    state::QuantumClifford.MixedDestabilizer,
+    indices::AbstractVector{Int},
+    gseq::QCGateSequence,
+)
+    for g in gseq.gates[end:-1:begin]
+        apply_popindex!(state, indices, g)
+    end
+    state
+end
+
+function QuantumClifford.apply!(
+    r::QuantumClifford.Register,
+    indices::Base.AbstractVecOrTuple{Int},
+    operation::Symbolic{AbstractOperator},
+)
+    QuantumClifford.apply!(r, indices, express(operation, CliffordRepr(), UseAsOperation()))
+end
+
+function QuantumClifford.apply!(
+    r::QuantumClifford.Register,
+    indices::Base.AbstractVecOrTuple{Int},
+    operation::Symbolic{AbstractSuperOperator},
+)
+    QuantumClifford.apply!(r, indices, express(operation, CliffordRepr(), UseAsOperation()))
+end
+
+apply_popindex!(
+    state,
+    indices::AbstractVector{Int},
+    g::Type{<:QuantumClifford.AbstractSingleQubitOperator},
+) = QuantumClifford.apply!(state, g(pop!(indices)::Int))
+
+apply_popindex!(
+    state,
+    indices::AbstractVector{Int},
+    g::Type{<:QuantumClifford.AbstractTwoQubitOperator},
+) = QuantumClifford.apply!(state, g(pop!(indices)::Int, pop!(indices)::Int))
+
+QuantumInterface.projector(state::QuantumClifford.Stabilizer) =
+    QuantumInterface.projector(StabilizerState(state))
 
 end

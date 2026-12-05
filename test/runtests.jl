@@ -1,21 +1,52 @@
-using TestItemRunner
-using QuantumSymbolics
+using ParallelTestRunner
 
-# filter for the test
-testfilter = ti -> begin
-  exclude = Symbol[:jet]
-  if !(VERSION >= v"1.10")
-    push!(exclude, :doctests)
-    push!(exclude, :aqua)
-  end
+const TEST_PROJECTS = Dict(
+    "jet" => normpath(joinpath(@__DIR__, "projects", "jet")),
+)
+const JET_TEST_PATH = joinpath(@__DIR__, "jet_tests.jl")
 
-  return all(!in(exclude), ti.tags)
+args = isempty(ARGS) ? ["general"] : ARGS
+jet_only = length(args) == 1 && startswith(only(args), "jet")
+if isempty(ARGS)
+    @info "No test arguments provided; defaulting to `general` tests."
+end
+if jet_only
+    @info "Routing to direct JET test execution." args project=TEST_PROJECTS["jet"]
+    using Pkg
+    Pkg.activate(TEST_PROJECTS["jet"])
+    Pkg.instantiate()
+else
+    @info "Routing to ParallelTestRunner." args
 end
 
-println("Starting tests with $(Threads.nthreads()) threads out of `Sys.CPU_THREADS = $(Sys.CPU_THREADS)`...")
+test_project(name) = startswith(name, "jet") ? TEST_PROJECTS["jet"] : nothing
 
-@run_package_tests filter=testfilter
+project_init_code(project::String) = quote
+    using Pkg
+    Pkg.activate($project)
+end
 
-if get(ENV,"JET_TEST","")=="true"
-    @run_package_tests filter=(ti -> :jet in ti.tags)
+testsuite = find_tests(@__DIR__)
+filter!(testsuite) do (name, _)
+    endswith(name, "_tests")
+end
+
+if !isempty(VERSION.prerelease) || get(ENV, "QUANTUMSAVORY_DOWNGRADE_TEST", "") == "true"
+    delete!(testsuite, "general/aqua_tests")
+    delete!(testsuite, "general/doctests_tests")
+end
+
+function test_worker(name)
+    project = test_project(name)
+    project === nothing && return nothing
+    return addworker(; init_worker_code = project_init_code(project))
+end
+
+if jet_only
+    # Run JET directly rather than via ParallelTestRunner because
+    # JET does not like being loaded after a Pkg.activate change.
+    include(JET_TEST_PATH)
+else
+    using QuantumSymbolics
+    runtests(QuantumSymbolics, args; testsuite, test_worker)
 end
