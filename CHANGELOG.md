@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Require QuantumInterface 0.4.4 to remove its zero-argument tensor method.
+- Add rotation gates `Rot[X,Y,Z]Gate`.
 
 ## v0.4.20 - 2026-09-05
 
@@ -39,7 +40,6 @@
 ## v0.4.12 - 2026-02-06
 
 - Add Gabs extension for numerical translations of symbolic Gaussian states and operators.
-- Add rotation gates `Rot[X,Y,Z]Gate`.
 - Add QuantumToolbox extension for state vector translations.
 - Bump QuantumClifford compat to include 0.11.
 - Transition to Symbolics v4 -- a significant breaking change in upstream dependency.
