@@ -139,6 +139,7 @@ isunitary(::AbstractRotGate) = true
 isexpr(::AbstractRotGate) = true
 iscall(::AbstractRotGate) = true
 arguments(x::AbstractRotGate) = [x.θ]
+dagger(x::AbstractRotGate) = operation(x)(-x.θ)
 
 """Rotation around the X axis"""
 @withmetadata struct RotXGate <: AbstractRotGate

@@ -106,6 +106,20 @@ using Symbolics
         end
     end
 
+    @testset "Dagger tests" begin
+        @variables θ
+        for R in (RotXGate, RotYGate, RotZGate)
+            for a in (π/3, -3π/4, 5π/2)
+                @test isequal(dagger(R(a)), R(-a))
+                @test isapprox(express(dagger(R(a))), dagger(express(R(a))))
+            end
+            @test isequal(dagger(R(θ)), R(-θ))
+            @test isequal(dagger(dagger(R(θ))), R(θ))
+            # a rotation times its adjoint simplifies to the identity
+            @test isequal(qsimplify(R(θ) * dagger(R(θ)), rewriter=qsimplify_rot), I)
+        end
+    end
+
     @testset "Commutator tests" begin
         rots = (RotXGate(π/3), RotYGate(2π/5), RotZGate(-π/7), RotXGate(-3π/4), RotYGate(-5π/6), RotZGate(3π/8))
         for A in rots, B in (rots..., X, Y, Z)
