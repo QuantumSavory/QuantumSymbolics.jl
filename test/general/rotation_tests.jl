@@ -1,6 +1,10 @@
-@testitem "Test Rotation" begin
+using Test
+using QuantumSymbolics
+using QuantumOptics
+using Symbolics
+
+@testset "Rotation" begin
     @testset "express tests" begin
-        using QuantumOptics
         b = SpinBasis(1//2)
 
         @test isapprox(express(RotXGate(π/2)), Operator(b, [1 -im; -im 1]/√2))
@@ -72,5 +76,18 @@
         @test isequal(qsimplify(2 * exp(-im * 2π/2 * X) * exp(-im * 5π/2 * X), rewriter=qsimplify_rot), 2im*X)
         @test isequal(qsimplify(2 * exp(-im * 2π/2 * Y) * exp(-im * 5π/2 * Y), rewriter=qsimplify_rot), 2im*Y)
         @test isequal(qsimplify(2 * exp(-im * 2π/2 * Z) * exp(-im * 5π/2 * Z), rewriter=qsimplify_rot), 2im*Z)
+    end
+
+    @testset "Symbolic angle tests" begin
+        @variables θ ϕ
+
+        for R in (RotXGate, RotYGate, RotZGate)
+            @test isequal(qsimplify(R(θ), rewriter=qsimplify_rot), R(θ))
+            @test isequal(qsimplify(R(θ) * R(ϕ), rewriter=qsimplify_rot), R(θ + ϕ))
+        end
+
+        @test isequal(qsimplify(exp(-im * θ/2 * X), rewriter=qsimplify_rot), RotXGate(θ))
+        @test isequal(qsimplify(exp(-im * θ/2 * Y), rewriter=qsimplify_rot), RotYGate(θ))
+        @test isequal(qsimplify(exp(-im * θ/2 * Z), rewriter=qsimplify_rot), RotZGate(θ))
     end
 end
