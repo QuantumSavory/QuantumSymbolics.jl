@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Require QuantumInterface 0.4.4 to remove its zero-argument tensor method.
+- Added test coverage for predefined_fock.jl
 
 ## v0.4.20 - 2026-09-05
 
