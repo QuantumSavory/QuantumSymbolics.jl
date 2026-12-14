@@ -33,7 +33,7 @@ QuantumToolboxExt = "QuantumToolbox"
 [compat]
 DocStringExtensions = "0.9.5"
 Gabs = "1.3.5"
-Latexify = "0.16"
+Latexify = "0.16, 0.17"
 LinearAlgebra = "1.9"
 MacroTools = "0.5.16"
 PrecompileTools = "1.2.1"
