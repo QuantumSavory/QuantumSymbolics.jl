@@ -1,8 +1,9 @@
 # News
 
-## Unreleased
+## v0.4.21 - 2026-12-29
 
 - Support Latexify 0.17 for rendering symbolic products.
+- Support QuantumToolbox 0.49 and 0.52 and DocStringExtensions 0.10.
 - Require QuantumInterface 0.4.4 to remove its zero-argument tensor method.
 
 ## v0.4.20 - 2026-09-05
