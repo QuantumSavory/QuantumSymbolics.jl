@@ -40,7 +40,11 @@ end
     end
 end
 @latexrecipe function f(x::Union{SScaled,SMulOperator,SOuterKetBra,SApplyKet,SApplyBra})
-    cdot --> false
+    @static if pkgversion(Latexify) < v"0.16.6"
+        cdot --> false
+    else
+        mult_symbol --> ""
+    end
     return _toexpr(x)
 end
 @latexrecipe function f(x::SCommutator)
