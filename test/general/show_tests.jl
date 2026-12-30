@@ -22,6 +22,7 @@ using QuantumSymbolics
     end
     
     @testset "symbolic application products" begin
+        @test repr("text/latex", A * B) == raw"$\hat A \hat B$"
         @test repr(A * k₁) == "A|k₁⟩"
         @test repr(b₁ * A) == "⟨b₁|A"
         @test repr((A + B) * k₁) == "(A+B)|k₁⟩"

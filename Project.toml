@@ -1,7 +1,7 @@
 name = "QuantumSymbolics"
 uuid = "efa7fd63-0460-4890-beb7-be1bbdfbaeae"
 authors = ["QuantumSymbolics.jl contributors"]
-version = "0.4.20"
+version = "0.4.21"
 
 [workspace]
 projects = ["benchmark", "docs"]
@@ -33,7 +33,7 @@ QuantumToolboxExt = "QuantumToolbox"
 [compat]
 DocStringExtensions = "0.9.5, 0.10"
 Gabs = "1.3.5"
-Latexify = "0.16"
+Latexify = "0.16, 0.17"
 LinearAlgebra = "1.9"
 MacroTools = "0.5.16"
 PrecompileTools = "1.2.1"
