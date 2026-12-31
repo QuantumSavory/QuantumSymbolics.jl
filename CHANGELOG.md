@@ -5,6 +5,7 @@
 - Support Latexify 0.17 for rendering symbolic products.
 - Support QuantumToolbox 0.49 and 0.52 and DocStringExtensions 0.10.
 - Require QuantumInterface 0.4.4 to remove its zero-argument tensor method.
+- Add rotation gates `Rot[X,Y,Z]Gate`, and their simplification rules, and commutator rules.
 
 ## v0.4.20 - 2026-09-05
 
