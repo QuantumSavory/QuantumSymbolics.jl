@@ -55,12 +55,7 @@ steps:
     command:
       - echo "Julia depot path $${JULIA_DEPOT_PATH}"
       - echo "TERM=$${TERM} | PYTHON=$${PYTHON} | PYCALL_DEBUG_BUILD=$${PYCALL_DEBUG_BUILD}"
-      - julia --project=$(mktemp -d) -e '
-        using Pkg;
-        pkg"dev .";
-        Pkg.add("{{matrix.PACKAGE}}");
-        Pkg.build("{{matrix.PACKAGE}}");
-        Pkg.test("{{matrix.PACKAGE}}");'
+      - julia .buildkite/downstream.jl "{{matrix.PACKAGE}}" release
     matrix:
       setup:
         PACKAGE: ["QuantumSavory"]
@@ -73,12 +68,7 @@ steps:
     command:
       - echo "Julia depot path $${JULIA_DEPOT_PATH}"
       - echo "TERM=$${TERM} | PYTHON=$${PYTHON} | PYCALL_DEBUG_BUILD=$${PYCALL_DEBUG_BUILD}"
-      - julia --project=$(mktemp -d) -e '
-        using Pkg;
-        pkg"dev .";
-        Pkg.develop("{{matrix.PACKAGE}}");
-        Pkg.build("{{matrix.PACKAGE}}");
-        Pkg.test("{{matrix.PACKAGE}}");'
+      - julia .buildkite/downstream.jl "{{matrix.PACKAGE}}" dev
     matrix:
       setup:
         PACKAGE: ["QuantumSavory"]
